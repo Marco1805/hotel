@@ -104,15 +104,22 @@ export function Field({ label, error, hint, children }: { label: string; error?:
 
 /* ---------- Revelação ao scroll (usada com moderação) ---------- */
 export function Reveal({ children, kind = 'up', className = '', delay = 0 }: { children: ReactNode; kind?: 'up' | 'img'; className?: string; delay?: number }) {
+  // O observador fica no contentor (visível); a animação (recorte/opacidade) fica no elemento interior.
+  // Um elemento totalmente recortado nunca é considerado visível pelo browser, por isso não pode ser ele a ser observado.
   const ref = useRef<HTMLDivElement>(null)
+  const inner = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setTimeout(() => el.classList.add('in'), delay); io.disconnect() } }, { threshold: 0.15 })
-    io.observe(el)
-    return () => io.disconnect()
+    const box = ref.current, el = inner.current
+    if (!box || !el) return
+    const show = () => setTimeout(() => el.classList.add('in'), delay)
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { show(); io.disconnect() } }, { threshold: 0.05, rootMargin: '0px 0px -4% 0px' })
+    io.observe(box)
+    // Salvaguarda: nunca deixar conteúdo escondido se o observador não responder.
+    const safety = setTimeout(() => { if (box.getBoundingClientRect().top < window.innerHeight * 1.5) { el.classList.add('in'); io.disconnect() } }, 2500)
+    const late = setTimeout(() => { el.classList.add('in'); io.disconnect() }, 9000)
+    return () => { io.disconnect(); clearTimeout(safety); clearTimeout(late) }
   }, [delay])
-  return <div ref={ref} className={`${kind === 'img' ? 'reveal-img' : 'reveal-up'} ${className}`}>{children}</div>
+  return <div ref={ref} className={className}><div ref={inner} className={kind === 'img' ? 'reveal-img' : 'reveal-up'}>{children}</div></div>
 }
 
 /* ---------- Lightbox ---------- */
