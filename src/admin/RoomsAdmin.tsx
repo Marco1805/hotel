@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth'
 import { eur, fmtDate } from '../lib/format'
 import { CrudTable, Page, Tabs, Yes } from './ui'
 
-const ROOM_STATUS: [string, string][] = [['available', 'Disponível'], ['cleaning', 'Em limpeza'], ['maintenance', 'Manutenção'], ['inactive', 'Inativo']]
+const ROOM_STATUS: [string, string][] = [['active', 'Ativo'], ['inactive', 'Inativo (fora de venda)'], ['archived', 'Arquivado']]
 
 export default function RoomsAdmin() {
   const { can } = useAuth()

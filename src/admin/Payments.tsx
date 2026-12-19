@@ -20,7 +20,7 @@ export default function Payments() {
   const ok = (data?.pay ?? []).filter((p) => p.status === 'succeeded').reduce((s, p) => s + Number(p.amount), 0)
   const pend = (data?.pay ?? []).filter((p) => p.status === 'pending').reduce((s, p) => s + Number(p.amount), 0)
   const ref = (data?.ref ?? []).reduce((s, p) => s + Number(p.amount), 0)
-  const label: Record<string, string> = { succeeded: 'Concluído', pending: 'Pendente', failed: 'Falhado', refunded: 'Reembolsado' }
+  const label: Record<string, string> = { succeeded: 'Concluído', pending: 'Pendente', failed: 'Falhado', cancelled: 'Cancelado' }
   return (
     <Page title="Pagamentos" sub="Pagamentos por cartão só ficam concluídos quando o Stripe confirma através do webhook." actions={<button className="btn btn-ghost btn-sm" onClick={() => downloadCsv('pagamentos.csv', pay.map((p) => ({ reserva: p.reservations?.code, cliente: p.reservations?.guests?.full_name, valor: p.amount, metodo: PAYMENT_METHODS[p.method] ?? p.method, estado: label[p.status] ?? p.status, data: p.paid_at ?? p.created_at, referencia: p.provider_ref })))}>Exportar CSV</button>}>
       {loading && <Spinner />}{error && <ErrorBox message={error} onRetry={reload} />}
