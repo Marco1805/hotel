@@ -44,8 +44,27 @@ export function downloadCsv(name: string, rows: Record<string, unknown>[]) {
   URL.revokeObjectURL(a.href)
 }
 
-// Imagens: otimiza URLs do Wikimedia (largura) e devolve as restantes tal como estão.
+// Imagens do Wikimedia Commons: usa o endereço direto (upload.wikimedia.org), que é fiável,
+// em vez do redirecionamento Special:FilePath. Outras imagens passam tal como estão.
+const COMMONS: Record<string, string> = {
+  'Bed_at_Elite_Hotel_Ideon_Lund_in_October_2023.jpg': 'c/c9', 'Bed_at_Hotel_Esplanade_in_Stockholm_in_the_evening.jpg': 'f/f2',
+  'Bed_at_hotel_room_at_Hotel_Palace_Tallinn.jpg': '3/3c', 'Coffee_and_infused_water_on_a_table_near_a_bed_in_a_hotel_room.jpg': '6/65',
+  'Foz_do_Douro_(26387458906).jpg': '2/2f', 'Porto_-_Foz_do_Douro_(30567858695).jpg': '5/5d',
+  'Swimming_pool_and_main_building_of_Amantaka_luxury_Resort_&_Hotel_in_Luang_Prabang_Laos.jpg': 'e/ef',
+  'Swimming_pool_and_terrasse_of_Amantaka_luxury_Resort_&_Hotel_in_Luang_Prabang_Laos.jpg': '7/73',
+  'Indoor_pool_and_showers_of_the_spa_at_Amantaka_luxury_Resort_&_Hotel_in_Luang_Prabang_Laos.jpg': 'e/e7',
+  'Indoor_pool_of_spa_with_open_door_at_Amantaka_luxury_Resort_&_Hotel_in_Luang_Prabang_Laos.jpg': '1/17'
+}
+const DINING = 'https://upload.wikimedia.org/wikipedia/commons/7/74/Dining_room_at_Llanthony_Priory_hotel_-_geograph.org.uk_-_1767747.jpg'
 export const img = (url: string | null | undefined, w = 1200) => {
   if (!url) return ''
-  return url.includes('Special:FilePath') ? url.replace(/width=\d+/, `width=${w}`) : url
+  const m = url.match(/Special:FilePath\/([^?]+)/)
+  if (!m) return url
+  const name = decodeURIComponent(m[1])
+  if (name.startsWith('Dining_room_at_Llanthony')) return DINING
+  const dir = COMMONS[name]
+  if (!dir) return url
+  const width = [500, 960, 1280, 1920].find((x) => x >= w) ?? 1920
+  const enc = encodeURIComponent(name).replace(/\(/g, '%28').replace(/\)/g, '%29')
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${dir}/${enc}/${width}px-${enc}`
 }
