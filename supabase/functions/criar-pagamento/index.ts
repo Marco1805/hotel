@@ -2,10 +2,17 @@
 // Requer o segredo STRIPE_SECRET_KEY (definido no painel do Supabase, nunca no frontend).
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
+let allowOrigin = '*'
+const cors = { get 'Access-Control-Allow-Origin'() { return allowOrigin }, 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } })
 
 Deno.serve(async (req) => {
+  {
+    // CORS restrito ao(s) site(s) em SITE_URL (e ao localhost em desenvolvimento)
+    const o = req.headers.get('origin') ?? ''
+    const ok = (Deno.env.get('SITE_URL') ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+    allowOrigin = !ok.length || ok.includes(o) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o) ? (o || '*') : ok[0]
+  }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405)
   const key = Deno.env.get('STRIPE_SECRET_KEY')

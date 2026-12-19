@@ -1,0 +1,4 @@
+-- As fotografias (Wikimedia Commons, licenças livres) foram copiadas para o bucket público hotel-images/site
+-- em dois tamanhos (…-960.jpg e …-1920.jpg) e os endereços na base de dados passaram a apontar para lá.
+-- Ficheiros: standard, superior, deluxe, suite, foz-douro-1, foz-douro-2, piscina, terraco, spa-circuito, spa-piscina.
+-- (A atualização das colunas cover_url / url / image_url foi feita com uma função temporária; ver img() em src/lib/format.ts.)

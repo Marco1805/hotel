@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api, useAsync, useContent, useHotel } from '../lib/data'
-import { eur, fmtDate, img, GALLERY_CATS } from '../lib/format'
+import { eur, fmtDate, img, safeUrl, GALLERY_CATS } from '../lib/format'
 import { supabase, errorMessage } from '../lib/supabase'
 import { PageHead } from '../components/Layout'
 import { Empty, ErrorBox, Field, Lightbox, Reveal, SectionTitle, Spinner, useToast } from '../components/ui'
@@ -172,7 +172,7 @@ export function Location() {
       <PageHead title="Como chegar" text="O hotel fica no Passeio Alegre, na Foz do Douro, junto ao estuário." />
       <div className="container-x py-16">
         {c?.map_embed && <iframe title="Mapa da localização do hotel" src={c.map_embed} className="h-[480px] w-full border-0" loading="lazy" />}
-        <p className="note mt-3">Mapa © contribuidores do OpenStreetMap. <a className="underline" href={c?.map_link} target="_blank" rel="noreferrer">Abrir mapa maior</a></p>
+        <p className="note mt-3">Mapa © contribuidores do OpenStreetMap. <a className="underline" href={safeUrl(c?.map_link)} target="_blank" rel="noreferrer">Abrir mapa maior</a></p>
         <div className="mt-14 grid gap-px bg-ink/15 md:grid-cols-3">
           {[['De avião', 'O Aeroporto Francisco Sá Carneiro fica a cerca de 25 minutos de carro. Pode reservar transfer privado ao reservar o quarto.'], ['De comboio', 'A estação de Campanhã fica a 35 minutos de carro ou de táxi. A estação de São Bento fica a 20 minutos.'], ['De carro', `Siga em direção à Foz do Douro e ao Passeio Alegre. O hotel tem garagem coberta (12 € por noite). Morada: ${hotel?.address ?? ''}, ${hotel?.postal_code ?? ''} ${hotel?.city ?? ''}.`]].map(([t, x]) => <div key={t} className="bg-nevoeiro p-8"><h2 className="text-2xl">{t}</h2><p className="mt-3 text-ink/75">{x}</p></div>)}
         </div>

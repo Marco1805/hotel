@@ -44,27 +44,30 @@ export function downloadCsv(name: string, rows: Record<string, unknown>[]) {
   URL.revokeObjectURL(a.href)
 }
 
-// Imagens do Wikimedia Commons: usa o endereço direto (upload.wikimedia.org), que é fiável,
-// em vez do redirecionamento Special:FilePath. Outras imagens passam tal como estão.
-const COMMONS: Record<string, string> = {
-  'Bed_at_Elite_Hotel_Ideon_Lund_in_October_2023.jpg': 'c/c9', 'Bed_at_Hotel_Esplanade_in_Stockholm_in_the_evening.jpg': 'f/f2',
-  'Bed_at_hotel_room_at_Hotel_Palace_Tallinn.jpg': '3/3c', 'Coffee_and_infused_water_on_a_table_near_a_bed_in_a_hotel_room.jpg': '6/65',
-  'Foz_do_Douro_(26387458906).jpg': '2/2f', 'Porto_-_Foz_do_Douro_(30567858695).jpg': '5/5d',
-  'Swimming_pool_and_main_building_of_Amantaka_luxury_Resort_&_Hotel_in_Luang_Prabang_Laos.jpg': 'e/ef',
-  'Swimming_pool_and_terrasse_of_Amantaka_luxury_Resort_&_Hotel_in_Luang_Prabang_Laos.jpg': '7/73',
-  'Indoor_pool_and_showers_of_the_spa_at_Amantaka_luxury_Resort_&_Hotel_in_Luang_Prabang_Laos.jpg': 'e/e7',
-  'Indoor_pool_of_spa_with_open_door_at_Amantaka_luxury_Resort_&_Hotel_in_Luang_Prabang_Laos.jpg': '1/17'
-}
+// Fotografias do hotel: guardadas no armazenamento do próprio projeto (bucket hotel-images/site),
+// em dois tamanhos (960 e 1920 px). Os endereços antigos do Wikimedia (Special:FilePath) são convertidos.
+const STORE = 'https://ocnudxuvtpscytbkpgrb.supabase.co/storage/v1/object/public/hotel-images/site/'
+const SLUGS: [string, string][] = [
+  ['Bed_at_Elite_Hotel_Ideon', 'standard'], ['Bed_at_Hotel_Esplanade', 'superior'], ['Bed_at_hotel_room_at_Hotel_Palace', 'deluxe'],
+  ['Coffee_and_infused_water', 'suite'], ['Foz_do_Douro_(26387458906)', 'foz-douro-1'], ['Porto_-_Foz_do_Douro_(30567858695)', 'foz-douro-2'],
+  ['Swimming_pool_and_main_building', 'piscina'], ['Swimming_pool_and_terrasse', 'terraco'],
+  ['Indoor_pool_and_showers', 'spa-circuito'], ['Indoor_pool_of_spa_with_open_door', 'spa-piscina']
+]
 const DINING = 'https://upload.wikimedia.org/wikipedia/commons/7/74/Dining_room_at_Llanthony_Priory_hotel_-_geograph.org.uk_-_1767747.jpg'
 export const img = (url: string | null | undefined, w = 1200) => {
   if (!url) return ''
   const m = url.match(/Special:FilePath\/([^?]+)/)
-  if (!m) return url
-  const name = decodeURIComponent(m[1])
-  if (name.startsWith('Dining_room_at_Llanthony')) return DINING
-  const dir = COMMONS[name]
-  if (!dir) return url
-  const width = [500, 960, 1280, 1920].find((x) => x >= w) ?? 1920
-  const enc = encodeURIComponent(name).replace(/\(/g, '%28').replace(/\)/g, '%29')
-  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${dir}/${enc}/${width}px-${enc}`
+  if (m) {
+    let name = m[1]
+    try { name = decodeURIComponent(name) } catch { /* mantém */ }
+    if (name.startsWith('Dining_room_at_Llanthony')) return DINING
+    const hit = SLUGS.find(([k]) => name.startsWith(k))
+    if (!hit) return url
+    return `${STORE}${hit[1]}-${w <= 960 ? 960 : 1920}.jpg`
+  }
+  if (w <= 960 && url.startsWith(STORE)) return url.replace('-1920.jpg', '-960.jpg')
+  return url
 }
+
+// Só aceita ligações http(s); evita "javascript:" em campos editáveis no painel.
+export const safeUrl = (u: string | null | undefined) => (u && /^https?:\/\//i.test(u.trim()) ? u.trim() : undefined)

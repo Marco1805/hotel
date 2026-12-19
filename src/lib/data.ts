@@ -38,7 +38,7 @@ export const api = {
   services: async () => ok(await supabase.from('hotel_services').select('*').eq('active', true).order('sort')) as HotelService[],
   gallery: async () => ok(await supabase.from('gallery_images').select('*').eq('active', true).order('sort')) as GalleryImage[],
   faqs: async () => ok(await supabase.from('faqs').select('*').eq('active', true).order('sort')) as Faq[],
-  reviews: async () => ok(await supabase.from('reviews').select('*').eq('status', 'approved').order('created_at', { ascending: false }).limit(12)) as Review[],
+  reviews: async () => ok(await supabase.from('reviews').select('id,guest_name,rating,comment,status,created_at').eq('status', 'approved').order('created_at', { ascending: false }).limit(12)) as Review[],
   content: async (key: string) => (ok(await supabase.from('website_content').select('value').eq('key', key).maybeSingle()) as { value: any } | null)?.value ?? null
 }
 

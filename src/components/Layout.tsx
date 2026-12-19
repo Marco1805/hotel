@@ -8,6 +8,7 @@ import { useAuth } from '../lib/auth'
 import { useHotel, useContent } from '../lib/data'
 import { supabase, errorMessage } from '../lib/supabase'
 import { useToast } from './ui'
+import { safeUrl } from '../lib/format'
 
 export const Mark = ({ className = 'h-7 w-7' }: { className?: string }) => (
   <svg viewBox="0 0 40 40" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -100,7 +101,7 @@ export function Footer() {
           <p className="mt-5 max-w-xs text-nevoeiro/70">{h?.address}<br />{h?.postal_code} {h?.city}, {h?.country}</p>
           <p className="mt-4 text-nevoeiro/70">{h?.phone}<br /><a className="link" href={`mailto:${h?.email}`}>{h?.email}</a></p>
           <div className="mt-5 flex gap-5 text-sm">
-            {h?.social && Object.entries(h.social).map(([k, v]) => <a key={k} className="link capitalize" href={v} target="_blank" rel="noreferrer">{k}</a>)}
+            {h?.social && Object.entries(h.social).map(([k, v]) => <a key={k} className="link capitalize" href={safeUrl(v as string)} target="_blank" rel="noopener noreferrer">{k}</a>)}
           </div>
         </div>
         <nav className="md:col-span-2" aria-label="Explorar">
