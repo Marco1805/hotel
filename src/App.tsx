@@ -25,7 +25,7 @@ function Missing() {
 export default function App() {
   const { pathname } = useLocation()
   if (!configured) return <Missing />
-  if (pathname.startsWith('/admin')) return <Suspense fallback={<div className="p-10"><Spinner /></div>}><Admin /></Suspense>
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return <Suspense fallback={<div className="p-10"><Spinner /></div>}><Routes><Route path="/admin/*" element={<Admin />} /></Routes></Suspense>
   return (
     <PublicShell
       routes={(loc) => (
