@@ -1,0 +1,9 @@
+create index if not exists ix_canc_resolved_by on public.cancellation_requests(resolved_by);
+create index if not exists ix_canc_user on public.cancellation_requests(user_id);
+create index if not exists ix_guest_notes_by on public.guest_notes(created_by);
+create index if not exists ix_maint_by on public.maintenance_blocks(created_by);
+create index if not exists ix_payments_by on public.payments(recorded_by);
+create index if not exists ix_refunds_by on public.refunds(recorded_by);
+create index if not exists ix_resnotes_by on public.reservation_notes(created_by);
+create index if not exists ix_res_by on public.reservations(created_by);
+create index if not exists ix_roles_by on public.user_roles(granted_by);
